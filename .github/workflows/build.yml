@@ -1,1 +1,35 @@
+name: Build Fabric Mod JAR
 
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP if present
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do
+            unzip -o -q "$z"
+          done
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Build Mod JAR
+        run: gradle build
+
+      - name: Upload Built Mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: donut-villager-ai-jar
+          path: build/libs/*-1.0.0.jar
